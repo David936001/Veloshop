@@ -1,0 +1,382 @@
+{% extends 'security/base.html.twig' %}
+
+{% block title %}Catalogue | VéloShop{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary: #2c3e50;
+        --accent: #e67e22;
+        --accent-light: #f39c12;
+        --light: #ecf0f1;
+        --dark: #2c3e50;
+        --text: #34495e;
+        --shadow: 0 15px 30px rgba(0,0,0,0.1);
+        --shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* Titre de page élégant */
+    .page-header {
+        text-align: center;
+        margin: 50px 0 20px;
+        padding: 0 20px;
+    }
+
+    .catalog-title {
+        font-size: 3.2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 15px;
+        position: relative;
+        display: inline-block;
+    }
+
+    .catalog-title:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(to right, var(--accent), var(--accent-light));
+        border-radius: 2px;
+    }
+
+    .catalog-sub {
+        color: #7f8c8d;
+        font-size: 1.2rem;
+        font-weight: 300;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Grille de produits */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+        padding: 50px 5%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Cartes produit */
+    .product-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(255,255,255,0.3);
+        backdrop-filter: blur(5px);
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .product-image {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 4/3;
+        background: #f8f9fa;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: var(--accent);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 10px rgba(230, 126, 34, 0.3);
+        z-index: 1;
+    }
+
+    .product-details {
+        padding: 25px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+
+    .product-description {
+        color: #7f8c8d;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        flex: 1;
+    }
+
+    .product-price {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--accent);
+        margin: 15px 0 20px;
+        display: flex;
+        align-items: baseline;
+    }
+
+    .product-price small {
+        font-size: 1rem;
+        font-weight: 400;
+        color: #95a5a6;
+        margin-left: 5px;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: auto;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+        box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--accent-light), var(--accent));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(230, 126, 34, 0.4);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Message si aucun produit */
+    .no-products {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        grid-column: 1 / -1;
+    }
+
+    .no-products i {
+        font-size: 4rem;
+        color: var(--accent);
+        margin-bottom: 20px;
+    }
+
+    .no-products p {
+        font-size: 1.2rem;
+        color: var(--text);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .catalog-title {
+            font-size: 2.5rem;
+        }
+        
+        .products-grid {
+            grid-template-columns: 1fr;
+            padding: 30px 20px;
+            gap: 20px;
+        }
+        
+        .product-actions {
+            flex-direction: column;
+        }
+    }
+
+    /* Animation d'entrée */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .product-card {
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0;
+    }
+
+    {% for i in 1..10 %}
+    .product-card:nth-child({{ i }}) {
+        animation-delay: {{ i * 0.1 }}s;
+    }
+    {% endfor %}
+
+    /* Badge utilisateur connecté dans la carte (optionnel) */
+    .welcome-badge {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 100;
+        border: 1px solid var(--accent);
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .welcome-badge i {
+        color: var(--accent);
+        font-size: 1.2rem;
+    }
+
+    .welcome-badge span {
+        color: var(--primary);
+        font-weight: 600;
+    }
+</style>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1 class="catalog-title">Notre Collection</h1>
+    <p class="catalog-sub">Découvrez nos vélos d'exception, conçus pour les passionnés</p>
+</div>
+
+<!-- Products Grid -->
+<div class="products-grid">
+    {% if products is defined and products|length > 0 %}
+        {% for p in products %}
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="{{ asset('images/' ~ p.image) }}" 
+                         alt="{{ p.nom }}"
+                         loading="lazy"
+                         onerror="this.src='{{ asset('images/placeholder.jpg') }}'">
+                    {% if loop.index is odd %}
+                    <div class="product-badge">Nouveauté</div>
+                    {% endif %}
+                </div>
+                
+                <div class="product-details">
+                    <h3 class="product-name">{{ p.nom }}</h3>
+                    <p class="product-description">
+                        {{ p.description|slice(0, 100) ~ (p.description|length > 100 ? '...' : '') }}
+                    </p>
+                    
+                    <div class="product-price">
+                        {{ p.prix|number_format(2, ',', ' ') }} <small>€</small>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <a href="{{ path('product_detail', {'id': p.id}) }}" class="btn btn-primary">
+                            <i>👁️</i> Découvrir
+                        </a>
+                        <button class="btn btn-outline" onclick="addToCart({{ p.id }})">
+                            <i>➕</i> Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-products">
+            <i>🚲</i>
+            <p>Notre collection est en cours de renouvellement</p>
+            <p style="font-size: 1rem; margin-top: 10px;">Revenez très bientôt pour découvrir nos nouveaux modèles</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Welcome badge pour utilisateur connecté (optionnel) -->
+{% if app.user %}
+<div class="welcome-badge">
+    <i>👋</i>
+    <span>Bonjour, {{ app.user.firstName ?? app.user.email }}</span>
+</div>
+{% endif %}
+
+<script>
+function addToCart(productId) {
+    // Animation simple pour le feedback
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i>✓</i> Ajouté !';
+    btn.style.background = '#27ae60';
+    btn.style.color = 'white';
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.style.background = '';
+        btn.style.color = '';
+    }, 2000);
+    
+    // Ici vous pouvez ajouter votre logique d'ajout au panier
+    console.log('Produit ajouté au panier:', productId);
+}
+</script>
+{% endblock %}

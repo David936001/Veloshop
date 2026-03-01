@@ -1,0 +1,584 @@
+{% extends 'security/base.html.twig' %}
+
+{% block title %}{{ product.nom }} | VéloShop {% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary: #2c3e50;
+        --accent: #e67e22;
+        --accent-light: #f39c12;
+        --light: #ecf0f1;
+        --dark: #2c3e50;
+        --text: #34495e;
+        --shadow: 0 15px 30px rgba(0,0,0,0.1);
+        --shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* Fil d'Ariane */
+    .breadcrumb {
+        max-width: 1100px;
+        margin: 30px auto 0;
+        padding: 0 20px;
+    }
+    
+    .breadcrumb a {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+        opacity: 0.7;
+    }
+    
+    .breadcrumb a:hover {
+        color: var(--accent);
+        opacity: 1;
+    }
+    
+    .breadcrumb span {
+        color: var(--accent);
+        font-weight: 600;
+    }
+    
+    .breadcrumb i {
+        margin: 0 10px;
+        color: #ccc;
+        font-size: 0.8rem;
+    }
+
+    /* Wrapper principal */
+    .detail-wrapper {
+        max-width: 1200px;
+        margin: 40px auto 60px;
+        background: white;
+        border-radius: 30px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-wrap: wrap;
+        position: relative;
+        animation: fadeInUp 0.8s ease-out;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    /* Section image */
+    .detail-image-section {
+        flex: 1.2;
+        min-width: 450px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f4f8 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .detail-image-section::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(230,126,34,0.03) 0%, transparent 70%);
+        top: -50%;
+        left: -50%;
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .detail-image-section img {
+        width: 100%;
+        max-width: 500px;
+        border-radius: 20px;
+        transition: all 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .detail-image-section img:hover {
+        transform: scale(1.03) translateY(-5px);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+    }
+
+    .image-badge {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        background: var(--accent);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        z-index: 2;
+        box-shadow: 0 4px 15px rgba(230,126,34,0.3);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Section informations */
+    .detail-info-section {
+        flex: 1;
+        min-width: 400px;
+        padding: 60px 50px;
+        background: white;
+        position: relative;
+    }
+
+    .product-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 25px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(230,126,34,0.2);
+    }
+
+    .product-title {
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--primary);
+        line-height: 1.2;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .stars {
+        color: #f1c40f;
+        font-size: 1.2rem;
+        letter-spacing: 2px;
+    }
+
+    .reviews {
+        color: #95a5a6;
+        font-size: 0.95rem;
+    }
+
+    .product-description {
+        font-size: 1.1rem;
+        color: #555;
+        line-height: 1.8;
+        margin-bottom: 35px;
+        border-left: 4px solid var(--accent);
+        padding-left: 20px;
+        font-weight: 300;
+    }
+
+    .product-price-wrapper {
+        background: #f8fafc;
+        padding: 25px;
+        border-radius: 20px;
+        margin-bottom: 35px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .product-price {
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1;
+    }
+
+    .product-price small {
+        font-size: 1.2rem;
+        font-weight: 400;
+        color: #95a5a6;
+        margin-left: 10px;
+    }
+
+    .price-badge {
+        background: white;
+        padding: 8px 16px;
+        border-radius: 50px;
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid rgba(230,126,34,0.2);
+    }
+
+    /* Caractéristiques */
+    .product-features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 35px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 15px;
+        background: #f8fafc;
+        border-radius: 12px;
+        font-size: 0.95rem;
+    }
+
+    .feature-item i {
+        color: var(--accent);
+        font-size: 1.2rem;
+    }
+
+    /* Actions */
+    .product-actions {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn-main {
+        flex: 2;
+        min-width: 200px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+        padding: 16px 30px;
+        font-size: 1.1rem;
+        border-radius: 15px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(230,126,34,0.3);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: none;
+        cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .btn-main:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(230,126,34,0.4);
+        background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    }
+
+    .btn-secondary {
+        flex: 1;
+        background: white;
+        color: var(--primary);
+        padding: 16px 25px;
+        font-size: 1.1rem;
+        border-radius: 15px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 2px solid var(--light);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light);
+        transform: translateY(-3px);
+        border-color: var(--accent);
+    }
+
+    /* Lien retour */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #95a5a6;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 10px 0;
+        border-bottom: 2px solid transparent;
+    }
+
+    .back-link:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        gap: 12px;
+    }
+
+    /* Produits suggérés */
+    .suggested-section {
+        max-width: 1200px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+
+    .suggested-title {
+        font-size: 1.8rem;
+        color: var(--primary);
+        margin-bottom: 30px;
+        position: relative;
+        display: inline-block;
+    }
+
+    .suggested-title:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(to right, var(--accent), var(--accent-light));
+        border-radius: 2px;
+    }
+
+    .suggested-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 25px;
+    }
+
+    .suggested-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .suggested-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow);
+    }
+
+    .suggested-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .suggested-card .card-content {
+        padding: 20px;
+    }
+
+    .suggested-card h4 {
+        font-size: 1.2rem;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+
+    .suggested-card .price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    /* Animation */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .detail-wrapper {
+            margin: 20px;
+            flex-direction: column;
+        }
+        
+        .detail-image-section,
+        .detail-info-section {
+            min-width: auto;
+            padding: 40px 30px;
+        }
+        
+        .product-title {
+            font-size: 2.2rem;
+        }
+        
+        .product-price {
+            font-size: 2.5rem;
+        }
+        
+        .product-features {
+            grid-template-columns: 1fr;
+        }
+        
+        .product-actions {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .product-price-wrapper {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    /* Petit badge utilisateur connecté (optionnel) */
+    .welcome-badge {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 100;
+        border: 1px solid var(--accent);
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .welcome-badge i {
+        color: var(--accent);
+        font-size: 1.2rem;
+    }
+
+    .welcome-badge span {
+        color: var(--primary);
+        font-weight: 600;
+    }
+</style>
+
+<!-- Fil d'Ariane -->
+<div class="breadcrumb">
+    <a href="{{ path('products') }}">Catalogue</a>
+    <i>›</i>
+    <span>{{ product.nom }}</span>
+</div>
+
+<!-- Détail produit -->
+<div class="detail-wrapper">
+    <div class="detail-image-section">
+        <span class="image-badge">Collection Premium</span>
+        <img src="{{ asset('images/' ~ product.image) }}" 
+             alt="{{ product.nom }}"
+             onerror="this.src='{{ asset('images/placeholder.jpg') }}'">
+    </div>
+
+    <div class="detail-info-section">
+        <div class="product-badge">
+            ✦ Nouvelle Collection
+        </div>
+
+        <h1 class="product-title">
+            {{ product.nom }}
+        </h1>
+
+        <div class="product-rating">
+            <div class="stars">
+                ★★★★★
+            </div>
+            <div class="reviews">
+                (12 avis vérifiés)
+            </div>
+        </div>
+
+        <div class="product-description">
+            {{ product.description }}
+        </div>
+
+        <div class="product-price-wrapper">
+            <div class="product-price">
+                {{ product.prix|number_format(2, ',', ' ') }} <small>€</small>
+            </div>
+            <div class="price-badge">
+                ✦ Prix imbattable
+            </div>
+        </div>
+
+        <!-- Caractéristiques techniques (exemple) -->
+        <div class="product-features">
+            <div class="feature-item">
+                <i>⚙️</i> Cadre en aluminium
+            </div>
+            <div class="feature-item">
+                <i>🔧</i> 21 vitesses
+            </div>
+            <div class="feature-item">
+                <i>🛞</i> Roues 27.5"
+            </div>
+            <div class="feature-item">
+                <i>🎨</i> 3 coloris disponibles
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="product-actions">
+            <a href="{{ path('cart_add', {'id': product.id}) }}" class="btn-main">
+                <i>🛒</i> Commander maintenant
+            </a>
+            <button class="btn-secondary" onclick="addToWishlist({{ product.id }})">
+                <i>❤️</i> Favoris
+            </button>
+        </div>
+
+        <!-- Lien retour -->
+        <a href="{{ path('products') }}" class="back-link">
+            ← Retour au catalogue
+        </a>
+    </div>
+</div>
+
+<!-- Welcome badge pour utilisateur connecté (optionnel) -->
+{% if app.user %}
+<div class="welcome-badge">
+    <i>👋</i>
+    <span>Bonjour, {{ app.user.firstName ?? app.user.email }}</span>
+</div>
+{% endif %}
+
+<script>
+function addToWishlist(productId) {
+    const btn = event.target.closest('button');
+    const originalHtml = btn.innerHTML;
+    
+    btn.innerHTML = '<i>✓</i> Ajouté !';
+    btn.style.background = 'var(--accent)';
+    btn.style.color = 'white';
+    
+    setTimeout(() => {
+        btn.innerHTML = originalHtml;
+        btn.style.background = '';
+        btn.style.color = '';
+    }, 2000);
+    
+    console.log('Ajouté aux favoris:', productId);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,448 @@
+{# templates/security/register.html.twig #}
+{% extends 'security/base.html.twig' %}
+
+{% block title %}Inscription | VéloShop{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary: #2c3e50;
+        --accent: #e67e22;
+        --accent-light: #f39c12;
+        --light: #ecf0f1;
+        --dark: #2c3e50;
+        --text: #34495e;
+        --shadow: 0 15px 30px rgba(0,0,0,0.1);
+        --shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* Container d'inscription */
+    .register-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 200px);
+        padding: 20px;
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    /* Carte d'inscription */
+    .register-card {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        width: 100%;
+        max-width: 520px;
+        position: relative;
+        border: 1px solid rgba(255,255,255,0.3);
+        backdrop-filter: blur(5px);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .register-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* En-tête de la carte */
+    .register-header {
+        background: linear-gradient(135deg, var(--accent), var(--primary));
+        padding: 40px 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .register-header:after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: linear-gradient(to bottom right, transparent 49%, white 50%);
+    }
+
+    .register-header i {
+        font-size: 4rem;
+        color: white;
+        margin-bottom: 15px;
+        display: inline-block;
+        filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+    }
+
+    .register-header h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .register-header p {
+        color: rgba(255,255,255,0.9);
+        font-size: 1rem;
+        margin-top: 10px;
+        font-weight: 300;
+    }
+
+    /* Corps de la carte */
+    .register-body {
+        padding: 40px 30px;
+        background: white;
+    }
+
+    /* Groupes de formulaire */
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.3px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 14px 20px;
+        border: 2px solid #e9ecef;
+        border-radius: 15px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+        color: var(--text);
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: white;
+        box-shadow: 0 5px 20px rgba(230, 126, 34, 0.1);
+    }
+
+    .form-group input::placeholder {
+        color: #adb5bd;
+        font-weight: 300;
+    }
+
+    /* Style pour les erreurs de formulaire */
+    .form-error {
+        color: #e74c3c;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        padding-left: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .form-error i {
+        font-size: 0.9rem;
+    }
+
+    /* Case à cocher des conditions */
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 25px 0;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--accent);
+    }
+
+    .checkbox-group label {
+        color: var(--text);
+        font-size: 0.95rem;
+        cursor: pointer;
+        user-select: none;
+        flex: 1;
+    }
+
+    /* Bouton d'inscription */
+    .btn-register {
+        width: 100%;
+        padding: 16px 30px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+        border: none;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(230, 126, 34, 0.4);
+        background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    }
+
+    .btn-register i {
+        font-size: 1.2rem;
+    }
+
+    /* Lien de connexion */
+    .login-link {
+        text-align: center;
+        color: var(--text);
+        font-size: 0.95rem;
+        border-top: 1px solid #e9ecef;
+        padding-top: 20px;
+    }
+
+    .login-link a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 700;
+        margin-left: 5px;
+        transition: color 0.3s ease;
+        position: relative;
+    }
+
+    .login-link a:after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--accent);
+        transition: width 0.3s ease;
+    }
+
+    .login-link a:hover {
+        color: var(--accent-light);
+    }
+
+    .login-link a:hover:after {
+        width: 100%;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Style pour les messages flash */
+    .alert-success {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+        color: #155724;
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert-success i {
+        font-size: 1.2rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .register-header {
+            padding: 30px 20px;
+        }
+        
+        .register-header h1 {
+            font-size: 2rem;
+        }
+        
+        .register-body {
+            padding: 30px 20px;
+        }
+        
+        .register-card {
+            margin: 20px;
+        }
+        
+        .form-group input {
+            padding: 12px 16px;
+        }
+    }
+
+    /* Grille pour les champs nom/prénom */
+    .name-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    @media (max-width: 480px) {
+        .name-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+
+    /* Petit ajustement pour l'espacement avec le header */
+    .register-container {
+        margin-top: 20px;
+    }
+</style>
+
+<!-- Register Container -->
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <i>📝</i>
+            <h1>Inscription</h1>
+            <p>Rejoignez la communauté VéloShop</p>
+        </div>
+
+        <div class="register-body">
+            {# Affichage des messages flash #}
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert-{{ label }}">
+                        <i>✓</i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate'}}) }}
+                
+                <div class="form-group">
+                    {{ form_label(registrationForm.email, 'Adresse email', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(registrationForm.email, {
+                        'attr': {
+                            'class': 'form-control',
+                            'placeholder': 'votre@email.com'
+                        }
+                    }) }}
+                    {% if form_errors(registrationForm.email) %}
+                        <div class="form-error">
+                            <i>⚠️</i>
+                            {{ form_errors(registrationForm.email) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="name-grid">
+                    <div class="form-group">
+                        {{ form_label(registrationForm.firstName, 'Prénom', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(registrationForm.firstName, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Jean'
+                            }
+                        }) }}
+                        {% if form_errors(registrationForm.firstName) %}
+                            <div class="form-error">
+                                <i>⚠️</i>
+                                {{ form_errors(registrationForm.firstName) }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(registrationForm.lastName, 'Nom', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(registrationForm.lastName, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Dupont'
+                            }
+                        }) }}
+                        {% if form_errors(registrationForm.lastName) %}
+                            <div class="form-error">
+                                <i>⚠️</i>
+                                {{ form_errors(registrationForm.lastName) }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword, 'Mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(registrationForm.plainPassword, {
+                        'attr': {
+                            'class': 'form-control',
+                            'placeholder': '••••••••'
+                        }
+                    }) }}
+                    {% if form_errors(registrationForm.plainPassword) %}
+                        <div class="form-error">
+                            <i>⚠️</i>
+                            {{ form_errors(registrationForm.plainPassword) }}
+                        </div>
+                    {% endif %}
+                    <small style="display: block; margin-top: 5px; color: #7f8c8d; font-size: 0.8rem;">
+                        Minimum 6 caractères
+                    </small>
+                </div>
+
+                <div class="checkbox-group">
+                    {{ form_widget(registrationForm.agreeTerms, {
+                        'attr': {'class': 'form-check-input'}
+                    }) }}
+                    {{ form_label(registrationForm.agreeTerms, "J'accepte les conditions d'utilisation", {
+                        'label_attr': {'class': 'form-check-label'}
+                    }) }}
+                </div>
+                {% if form_errors(registrationForm.agreeTerms) %}
+                    <div class="form-error" style="margin-top: -15px; margin-bottom: 15px;">
+                        <i>⚠️</i>
+                        {{ form_errors(registrationForm.agreeTerms) }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="btn-register">
+                    <i>✨</i>
+                    Créer mon compte
+                </button>
+
+                <div class="login-link">
+                    Déjà inscrit ?
+                    <a href="{{ path('app_login') }}">Se connecter</a>
+                </div>
+            {{ form_end(registrationForm) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,573 @@
+{# templates/security/profile.html.twig #}
+{% extends 'security/base.html.twig' %}
+
+{% block title %}Mon Profil | VéloShop{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary: #2c3e50;
+        --accent: #e67e22;
+        --accent-light: #f39c12;
+        --light: #ecf0f1;
+        --dark: #2c3e50;
+        --text: #34495e;
+        --shadow: 0 15px 30px rgba(0,0,0,0.1);
+        --shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* Fil d'Ariane */
+    .breadcrumb {
+        max-width: 1200px;
+        margin: 30px auto 0;
+        padding: 0 20px;
+    }
+    
+    .breadcrumb a {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+        opacity: 0.7;
+    }
+    
+    .breadcrumb a:hover {
+        color: var(--accent);
+        opacity: 1;
+    }
+    
+    .breadcrumb span {
+        color: var(--accent);
+        font-weight: 600;
+    }
+    
+    .breadcrumb i {
+        margin: 0 10px;
+        color: #ccc;
+        font-size: 0.8rem;
+    }
+
+    /* Conteneur principal */
+    .profile-container {
+        max-width: 1200px;
+        margin: 40px auto 60px;
+        padding: 0 20px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    /* En-tête du profil */
+    .profile-header {
+        margin-bottom: 40px;
+        background: white;
+        padding: 25px 30px;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .profile-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        position: relative;
+        display: inline-block;
+    }
+
+    .profile-title:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(to right, var(--accent), var(--accent-light));
+        border-radius: 2px;
+    }
+
+    .profile-title i {
+        color: var(--accent);
+        margin-right: 15px;
+    }
+
+    /* Grille du profil */
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+    }
+
+    /* Carte de profil */
+    .profile-card {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255,255,255,0.3);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .profile-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .profile-card-header {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        padding: 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .profile-card-header:after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: linear-gradient(to bottom right, transparent 49%, white 50%);
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background: white;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: var(--accent);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border: 4px solid rgba(255,255,255,0.3);
+    }
+
+    .profile-card-header h3 {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .profile-card-header p {
+        color: rgba(255,255,255,0.9);
+        font-size: 0.95rem;
+        margin-top: 5px;
+    }
+
+    .profile-card-body {
+        padding: 40px 30px 30px;
+    }
+
+    .info-item {
+        margin-bottom: 25px;
+    }
+
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-label i {
+        color: var(--accent);
+        font-size: 1rem;
+    }
+
+    .info-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary);
+        padding-left: 25px;
+        border-left: 3px solid var(--accent);
+    }
+
+    .info-value i {
+        color: var(--accent);
+        margin-right: 10px;
+    }
+
+    .profile-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    /* Section commandes */
+    .orders-card {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255,255,255,0.3);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .orders-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .orders-header {
+        background: linear-gradient(135deg, var(--accent), var(--primary));
+        padding: 30px;
+        position: relative;
+    }
+
+    .orders-header:after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: linear-gradient(to bottom right, transparent 49%, white 50%);
+    }
+
+    .orders-header h2 {
+        color: white;
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .orders-header h2 i {
+        font-size: 2rem;
+    }
+
+    .orders-body {
+        padding: 40px 30px 30px;
+    }
+
+    .empty-orders {
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        color: var(--accent);
+        opacity: 0.3;
+        margin-bottom: 20px;
+    }
+
+    .empty-orders h3 {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+
+    .empty-orders p {
+        color: #95a5a6;
+        margin-bottom: 25px;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn-shop {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(230,126,34,0.3);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .btn-shop:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(230,126,34,0.4);
+    }
+
+    /* Liste des commandes (pour plus tard) */
+    .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .order-item {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        transition: all 0.3s ease;
+        border: 1px solid var(--light);
+    }
+
+    .order-item:hover {
+        background: white;
+        border-color: var(--accent);
+        transform: translateX(5px);
+    }
+
+    .order-info h4 {
+        font-size: 1.1rem;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .order-info p {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    .order-status {
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .order-total {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .order-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-order {
+        background: white;
+        border: 1px solid var(--light);
+        padding: 8px 15px;
+        border-radius: 50px;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-order:hover {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+
+    /* Animation */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .profile-title {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-header {
+            padding: 20px;
+        }
+        
+        .profile-card-body,
+        .orders-body {
+            padding: 30px 20px;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+        }
+        
+        .order-item {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .order-actions {
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Fil d'Ariane -->
+<div class="breadcrumb">
+    <a href="{{ path('products') }}">Accueil</a>
+    <i>›</i>
+    <span>Mon profil</span>
+</div>
+
+<!-- Conteneur principal -->
+<div class="profile-container">
+    <!-- En-tête -->
+    <div class="profile-header">
+        <h1 class="profile-title">
+            <i>👤</i> Mon Espace Personnel
+        </h1>
+    </div>
+
+    <!-- Grille profil -->
+    <div class="profile-grid">
+        <!-- Carte profil -->
+        <div class="profile-card">
+            <div class="profile-card-header">
+                <div class="profile-avatar">
+                    👤
+                </div>
+                <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+                
+            </div>
+            <div class="profile-card-body">
+                <div class="info-item">
+                    <div class="info-label">
+                        <i>📧</i> Email
+                    </div>
+                    <div class="info-value">
+                        <i>✉️</i> {{ user.email }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">
+                        <i>👤</i> Prénom
+                    </div>
+                    <div class="info-value">
+                        <i>✨</i> {{ user.firstName }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">
+                        <i>📝</i> Nom
+                    </div>
+                    <div class="info-value">
+                        <i>✨</i> {{ user.lastName }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">
+                        <i>🏷️</i> Statut
+                    </div>
+                    <div class="info-value">
+                        <span class="profile-badge">
+                            <i>⭐</i> Client VéloShop
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section commandes -->
+        <div class="orders-card">
+            <div class="orders-header">
+                <h2>
+                    <i>📦</i> Mes Commandes
+                </h2>
+            </div>
+            <div class="orders-body">
+                {% set hasOrders = false %} {# À remplacer par votre logique de commandes #}
+                
+                {% if hasOrders %}
+                    <div class="orders-list">
+                        <!-- Exemple de commande (à décommenter quand vous aurez des commandes) -->
+                        {#
+                        <div class="order-item">
+                            <div class="order-info">
+                                <h4>Commande #2024-001</h4>
+                                <p>Passée le 15/02/2024</p>
+                            </div>
+                            <div class="order-status">Livrée</div>
+                            <div class="order-total">299.99 €</div>
+                            <div class="order-actions">
+                                <a href="#" class="btn-order">Détails</a>
+                                <a href="#" class="btn-order">Suivi</a>
+                            </div>
+                        </div>
+                        
+                        <div class="order-item">
+                            <div class="order-info">
+                                <h4>Commande #2024-002</h4>
+                                <p>Passée le 28/02/2024</p>
+                            </div>
+                            <div class="order-status" style="background: #fff3cd; color: #856404;">En cours</div>
+                            <div class="order-total">159.99 €</div>
+                            <div class="order-actions">
+                                <a href="#" class="btn-order">Détails</a>
+                                <a href="#" class="btn-order">Suivi</a>
+                            </div>
+                        </div>
+                        #}
+                    </div>
+                {% else %}
+                    <div class="empty-orders">
+                        <div class="empty-icon">
+                            📭
+                        </div>
+                        <h3>Aucune commande pour le moment</h3>
+                        <p>Découvrez notre collection et passez votre première commande !</p>
+                        <a href="{{ path('products') }}" class="btn-shop">
+                            <i>🚲</i> Découvrir le catalogue
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Petit badge utilisateur connecté (optionnel mais cohérent) -->
+{% if app.user %}
+<div class="welcome-badge" style="position: fixed; bottom: 20px; right: 20px; background: white; padding: 10px 20px; border-radius: 50px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; z-index: 100; border: 1px solid var(--accent);">
+    <i style="color: var(--accent);">👋</i>
+    <span style="color: var(--primary); font-weight: 600;">Bonjour, {{ user.firstName ?? user.email }}</span>
+</div>
+{% endif %}
+{% endblock %}
